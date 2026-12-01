@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide circle
+title STRATEGY - Runtime Discount Policy
+left to right direction
+interface DiscountStrategy <<Strategy>> {
+  +afterDiscount(total: long): long
+  +name(): String
+}
+class CheckoutService <<Context>> {
+  -order: OrderPrice
+  -strategy: DiscountStrategy
+  +setDiscountStrategy(s: DiscountStrategy): void
+  +finalAmount(): long
+}
+class NoDiscountStrategy <<ConcreteStrategy>> {
+  +afterDiscount(total: long): long
+  +name(): String
+}
+class PercentageDiscountStrategy <<ConcreteStrategy>> {
+  -percent: int
+  +afterDiscount(total: long): long
+  +name(): String
+}
+class FixedAmountDiscountStrategy <<ConcreteStrategy>> {
+  -amount: long
+  -minimumOrder: long
+  +afterDiscount(total: long): long
+  +name(): String
+}
+interface OrderPrice <<External Component>> {
+  +total(): long
+  +description(): String
+}
+DiscountStrategy <|.. NoDiscountStrategy
+DiscountStrategy <|.. PercentageDiscountStrategy
+DiscountStrategy <|.. FixedAmountDiscountStrategy
+CheckoutService --> "1" DiscountStrategy : runtime switch
+CheckoutService --> "1" OrderPrice : reads total
+note bottom of CheckoutService
+  finalAmount() = strategy.afterDiscount(order.total())
+  Service fees are added BEFORE discounts.
+end note
+@enduml

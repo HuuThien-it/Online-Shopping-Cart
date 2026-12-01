@@ -1,0 +1,55 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide circle
+title DECORATOR - Optional Order Services
+top to bottom direction
+interface OrderPrice <<Component>> {
+  +total(): long
+  +description(): String
+}
+class BaseOrder <<ConcreteComponent>> {
+  -cart: ShoppingCart
+  +total(): long
+  +description(): String
+}
+abstract class OrderDecorator <<Decorator>> {
+  #wrapped: OrderPrice
+  +total(): long
+  +description(): String
+  {abstract} #serviceFee(): long
+  {abstract} #serviceName(): String
+}
+class GiftWrapDecorator <<ConcreteDecorator>> {
+  #serviceFee(): long
+  #serviceName(): String
+}
+class InsuranceDecorator <<ConcreteDecorator>> {
+  #serviceFee(): long
+  #serviceName(): String
+}
+class ExpressDeliveryDecorator <<ConcreteDecorator>> {
+  #serviceFee(): long
+  #serviceName(): String
+}
+class ShoppingCart <<External>> {
+  +total(): long
+}
+OrderPrice <|.. BaseOrder
+OrderPrice <|.. OrderDecorator
+OrderDecorator <|-- GiftWrapDecorator
+OrderDecorator <|-- InsuranceDecorator
+OrderDecorator <|-- ExpressDeliveryDecorator
+OrderDecorator --> "1" OrderPrice : wraps
+BaseOrder --> "1" ShoppingCart : base total
+note right of OrderDecorator
+  total() = wrapped.total() + serviceFee()
+  All specified fees are fixed additions.
+end note
+note bottom of GiftWrapDecorator : +20,000 VND
+note bottom of InsuranceDecorator : +50,000 VND
+note bottom of ExpressDeliveryDecorator : +30,000 VND
+@enduml
