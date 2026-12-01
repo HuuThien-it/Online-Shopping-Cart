@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide circle
+title ITERATOR - Shopping Cart Traversal
+left to right direction
+interface "Iterable<CartLine>" as IterableCart <<Aggregate API>> {
+  +iterator(): Iterator<CartLine>
+}
+interface "Iterator<CartLine>" as IteratorCart <<Iterator>> {
+  +hasNext(): boolean
+  +next(): CartLine
+}
+class ShoppingCart <<ConcreteAggregate>> {
+  -items: List<CartComponent>
+  +iterator(): Iterator<CartLine>
+  +total(): long
+}
+class CartIterator <<ConcreteIterator>> {
+  -pending: Deque<Frame>
+  +hasNext(): boolean
+  +next(): CartLine
+}
+class CartLine <<Value Object>> {
+  +item(): CartComponent
+  +depth(): int
+}
+interface CartComponent <<Element>> {
+  +name(): String
+  +price(): long
+  +childIterator(): Iterator<CartComponent>
+}
+IterableCart <|.. ShoppingCart
+IteratorCart <|.. CartIterator
+ShoppingCart ..> CartIterator : creates
+ShoppingCart "1" o-- "0..*" CartComponent : roots
+CartIterator ..> CartComponent : traverses
+CartIterator ..> CartLine : yields
+note bottom of CartIterator
+  Preorder depth-first traversal.
+  A combo is printed before its children.
+end note
+@enduml
