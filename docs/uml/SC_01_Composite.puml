@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide circle
+title COMPOSITE - Product & Nested Combo
+top to bottom direction
+interface CartComponent <<Component>> {
+  +name(): String
+  +price(): long
+  +childIterator(): Iterator<CartComponent>
+}
+class Product <<Leaf>> {
+  -productName: String
+  -unitPrice: long
+  +name(): String
+  +price(): long
+  +childIterator(): Iterator<CartComponent>
+}
+class Combo <<Composite>> {
+  -comboName: String
+  -children: List<CartComponent>
+  +name(): String
+  +add(item: CartComponent): void
+  +remove(item: CartComponent): void
+  +price(): long
+  +childIterator(): Iterator<CartComponent>
+}
+class ShoppingCart <<Client>> {
+  -items: List<CartComponent>
+  +add(item: CartComponent): void
+  +total(): long
+}
+CartComponent <|.. Product
+CartComponent <|.. Combo
+Combo "1" o-- "0..*" CartComponent : children
+ShoppingCart "1" o-- "0..*" CartComponent : root items
+note bottom of Combo
+  price() sums its children recursively.
+  Nested combos are supported.
+end note
+@enduml
