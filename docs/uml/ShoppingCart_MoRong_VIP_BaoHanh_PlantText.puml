@@ -1,0 +1,81 @@
+@startuml
+' ONLINE SHOPPING CART - EXTENSION DESIGN
+' PlantText / PlantUML
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam roundcorner 0
+skinparam nodesep 35
+skinparam ranksep 40
+left to right direction
+
+class ShoppingCart <<Core - unchanged>> {
+  +total(): long
+}
+
+interface OrderPrice <<Component>> {
+  +total(): long
+  +description(): String
+}
+
+class BaseOrder <<ConcreteComponent>> {
+  -cart: ShoppingCart
+  +total(): long
+  +description(): String
+}
+
+abstract class OrderDecorator <<Decorator>> {
+  #wrapped: OrderPrice
+  +total(): long
+  +description(): String
+  {abstract} #serviceFee(): long
+  {abstract} #serviceName(): String
+}
+
+class ExtendedWarrantyDecorator <<New ConcreteDecorator>> {
+  #serviceFee(): long
+  #serviceName(): String
+}
+
+interface DiscountStrategy <<Strategy>> {
+  +afterDiscount(total: long): long
+  +name(): String
+}
+
+class VipDiscountStrategy <<New ConcreteStrategy>> {
+  -tier: String
+  +afterDiscount(total: long): long
+  +name(): String
+}
+
+class CheckoutService <<Context>> {
+  -order: OrderPrice
+  -strategy: DiscountStrategy
+  +setDiscountStrategy(strategy: DiscountStrategy): void
+  +finalAmount(): long
+}
+
+' Existing pattern relationships
+OrderPrice <|.. BaseOrder
+OrderPrice <|.. OrderDecorator
+OrderDecorator --> "1" OrderPrice : wraps
+BaseOrder --> "1" ShoppingCart : base total
+CheckoutService --> "1" OrderPrice : reads total
+CheckoutService --> "1" DiscountStrategy : uses / switches
+
+' Extensions - no changes to ShoppingCart
+OrderDecorator <|-- ExtendedWarrantyDecorator
+DiscountStrategy <|.. VipDiscountStrategy
+
+note bottom of ExtendedWarrantyDecorator
+  Adds an optional extended-warranty fee.
+  Reuses OrderDecorator.total().
+end note
+
+note bottom of VipDiscountStrategy
+  Applies a VIP-tier discount policy.
+  No change to CheckoutService required.
+end note
+
+@enduml

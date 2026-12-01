@@ -1,0 +1,134 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+hide circle
+hide empty members
+title ONLINE SHOPPING CART - 4 GoF Patterns
+
+top to bottom direction
+package "COMPOSITE" {
+  interface CartComponent <<interface>> <<Component>> {
+    +name(): String
+    +price(): long
+    +childIterator(): Iterator<CartComponent>
+  }
+  class Product <<Leaf>> {
+    +name(): String
+    +price(): long
+  }
+  class Combo <<Composite>> {
+    -children: List<CartComponent>
+    +add(item: CartComponent): void
+    +price(): long
+    +childIterator(): Iterator<CartComponent>
+  }
+  Product ..|> CartComponent
+  Combo ..|> CartComponent
+  Combo o-- "0..*" CartComponent : children
+}
+package "ITERATOR" {
+  interface "Iterable<CartLine>" as IterableCart <<interface>> <<Aggregate>> {
+    +iterator(): Iterator<CartLine>
+  }
+  interface "Iterator<CartLine>" as IteratorCart <<interface>> <<Iterator>> {
+    +hasNext(): boolean
+    +next(): CartLine
+  }
+  class ShoppingCart <<ConcreteAggregate>> {
+    -items: List<CartComponent>
+    +add(item: CartComponent): void
+    +total(): long
+    +iterator(): Iterator<CartLine>
+  }
+  class CartIterator <<ConcreteIterator>> {
+    +hasNext(): boolean
+    +next(): CartLine
+  }
+  class CartLine <<Value Object>> {
+    +item(): CartComponent
+    +depth(): int
+  }
+  ShoppingCart ..|> IterableCart
+  CartIterator ..|> IteratorCart
+  ShoppingCart ..> CartIterator : creates
+  CartIterator ..> CartLine : yields
+}
+package "DECORATOR" {
+  interface OrderPrice <<interface>> <<Component>> {
+    +total(): long
+    +description(): String
+  }
+  class BaseOrder <<ConcreteComponent>> {
+    -cart: ShoppingCart
+    +total(): long
+    +description(): String
+  }
+  abstract class OrderDecorator <<Decorator>> {
+    #wrapped: OrderPrice
+    +total(): long
+    +description(): String
+    {abstract} #serviceFee(): long
+    {abstract} #serviceName(): String
+  }
+  class GiftWrapDecorator <<ConcreteDecorator>> {
+    #serviceFee(): long
+    #serviceName(): String
+  }
+  class InsuranceDecorator <<ConcreteDecorator>> {
+    #serviceFee(): long
+    #serviceName(): String
+  }
+  class ExpressDeliveryDecorator <<ConcreteDecorator>> {
+    #serviceFee(): long
+    #serviceName(): String
+  }
+  BaseOrder ..|> OrderPrice
+  OrderDecorator ..|> OrderPrice
+  OrderDecorator --> "1" OrderPrice : wraps
+  GiftWrapDecorator --|> OrderDecorator
+  InsuranceDecorator --|> OrderDecorator
+  ExpressDeliveryDecorator --|> OrderDecorator
+}
+package "STRATEGY" {
+  interface DiscountStrategy <<interface>> <<Strategy>> {
+    +afterDiscount(total: long): long
+    +name(): String
+  }
+  class CheckoutService <<Context>> {
+    -order: OrderPrice
+    -strategy: DiscountStrategy
+    +setDiscountStrategy(s: DiscountStrategy): void
+    +finalAmount(): long
+  }
+  class NoDiscountStrategy <<ConcreteStrategy>> {
+    +afterDiscount(total: long): long
+    +name(): String
+  }
+  class PercentageDiscountStrategy <<ConcreteStrategy>> {
+    -percent: int
+    +afterDiscount(total: long): long
+    +name(): String
+  }
+  class FixedAmountDiscountStrategy <<ConcreteStrategy>> {
+    -amount: long
+    -minimumOrder: long
+    +afterDiscount(total: long): long
+    +name(): String
+  }
+  CheckoutService --> "1" DiscountStrategy : runtime switch
+  NoDiscountStrategy ..|> DiscountStrategy
+  PercentageDiscountStrategy ..|> DiscountStrategy
+  FixedAmountDiscountStrategy ..|> DiscountStrategy
+}
+ShoppingCart o-- "0..*" CartComponent : root items
+CartIterator ..> CartComponent : traverses
+BaseOrder --> "1" ShoppingCart : base total
+CheckoutService --> "1" OrderPrice : reads total
+@enduml
