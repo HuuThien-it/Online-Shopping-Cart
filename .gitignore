@@ -1,0 +1,10 @@
+# Java build output
+/out/
+/target/
+*.class
+# IntelliJ IDEA local settings
+.idea/
+*.iml
+# OS files
+.DS_Store
+Thumbs.db
